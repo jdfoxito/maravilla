@@ -1,0 +1,465 @@
+generacion del binario en desarrollo 
+
+[python@sriapp44 procesos]$ ./historia1.sh
+2026-12-02 00:17:32 [INFO] app: Linux - usando: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:17:32 [INFO] app: Configuracion cargada: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:17:32 [INFO] app: Fuente: TOML (forzado)
+2026-12-02 00:17:32 [INFO] app: Log del proceso: /home/python/sri_datos_abiertos_facturacion/logs/sri_datos_abiertos.log
+2026-12-02 00:17:32 [INFO] app: Cargando consultas desde: /home/python/sri_datos_abiertos_facturacion/data/input/consultas
+  Conectividad:
+2026-12-02 00:17:34 [INFO] app: Correo disponible: 10.1.0.27:25
+2026-12-02 00:17:34 [INFO] app: Servidor de descarga Quito disponible: 10.1.15.11:22
+2026-12-02 00:17:34 [INFO] app: Servidor de descarga Guayaquil disponible: 10.11.0.15:22
+  SERVICIO     DESTINO                ESTADO
+  Correo       10.1.0.27:25           OK
+  Quito        10.1.15.11:22          OK
+  Guayaquil    10.11.0.15:22          OK
+
+2026-12-02 00:17:34 [INFO] app: Alias definidos en /opt/oracle/wallets/tnsnames.ora: STAR_BI_DWH, SRIDW, FRONTERA_EEXTERNAS, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR
+pyspark/sql/connect/utils.py:41: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+2026-12-02 00:17:34 [INFO] app: Probando facturacion_sql_historia1 en SRIDW_DWH (modo una_fila)...
+2026-12-02 00:17:34 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:18:24 [INFO] app: Consulta facturacion_sql_historia1 OK: 9 columnas, 1 fila(s) de prueba en 49.5s
+
+  CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+  --------------------------------------------------------------------------------------------------------------
+  facturacion_sql_historia1    SRIDW_DWH            OK                49.5  9 columnas, 1 fila(s) de prueba
+  --------------------------------------------------------------------------------------------------------------
+  Funcionaran: 1 de 1
+
+2026-12-02 00:18:24 [INFO] app: Resultado de la prueba de consultas:
+CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+--------------------------------------------------------------------------------------------------------------
+facturacion_sql_historia1    SRIDW_DWH            OK                49.5  9 columnas, 1 fila(s) de prueba
+--------------------------------------------------------------------------------------------------------------
+Funcionaran: 1 de 1
+2026-12-02 00:18:24 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:18:24 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:18:24 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:18:24 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:18:24 [INFO] app: Correo de prueba de consultas enviado
+2026-12-02 00:18:24 [INFO] app: Reporte de prueba guardado: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_001824_prueba_consultas_OK.txt
+
+Ejecutando: Datos Abiertos - Autorizaciones Físicas SRI (Historia 1)
+2026-12-02 00:18:24 [INFO] app:
+=================================================================
+2026-12-02 00:18:24 [INFO] app: Procesando: Datos Abiertos - Autorizaciones Físicas SRI (Historia 1)  [facturacion_sql_historia1]  1.0.0
+2026-12-02 00:18:24 [INFO] app: =================================================================
+2026-12-02 00:18:24 [INFO] app: TNS disponibles: FRONTERA_EEXTERNAS, SRIDW, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR, STAR_BI_DWH
+2026-12-02 00:18:24 [INFO] app:    Wallet/cwallet.sso -> 2026-12-01 10:32:45
+2026-12-02 00:18:24 [INFO] app:    Wallet/ewallet.p12 -> 2026-12-01 10:32:44
+2026-12-02 00:18:24 [INFO] app:    Wallet/sqlnet.ora -> 2026-06-19 13:36:50 (/opt/oracle/wallets)
+2026-12-02 00:18:24 [INFO] app:    Wallet/tnsnames.ora -> 2026-11-27 10:20:47 (/opt/oracle/wallets)
+2026-12-02 00:18:24 [INFO] app: Validado correcto Wallet OK | TNS 'SRIDW_DWH' válido
+2026-12-02 00:18:24 [INFO] app: Spark Bien Spark Connect OK: sc://localhost:15002 (4.3.0)
+2026-12-02 00:18:24 [INFO] app: Validar Destino Destino local accesible: /home/python/sri_datos_abiertos_facturacion/data/output
+2026-12-02 00:18:24 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:18:24 [INFO] app: Spark: sc://localhost:15002 | Wallet: /opt/oracle/wallets | TNS: /opt/oracle/wallets
+2026-12-02 00:18:24 [INFO] app: Decimales normalizados: ANIO_INICIO, MES_INICIO, NUMERO_AUTORIZACIONES, TOTAL_BAJAS, TOTAL_IMPRESOS, TOT_IMPR_MENOS_BAJAS
+2026-12-02 00:19:13 [INFO] app: Registros: 20,389
+2026-12-02 00:19:13 [INFO] app: Control facturacion_sql_historia1: vigente=20,388 filas (2026-12-01) | nuevo=20,389 filas
+2026-12-02 00:19:13 [INFO] app: Version anterior archivada: /home/python/sri_datos_abiertos_facturacion/data/output/historico/20261201_200505_FACTURACION_FISICA_2026_a.zip
+2026-12-02 00:19:13 [INFO] app: Comprimiendo SRI_autorizaciones_fisicas_2026_a_20261202_001824.csv -> SRI_autorizaciones_fisicas_2026_a.csv...
+2026-12-02 00:19:13 [INFO] app: ZIP: 0.74 MB
+2026-12-02 00:19:13 [INFO] app: Copiado a destino_local: /home/python/sri_datos_abiertos_facturacion/data/output/FACTURACION_FISICA_2026_a.zip
+2026-12-02 00:19:14 [INFO] app: SFTP comprobado: Copiado a Guayaquil (10.11.0.15): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/FACTURACION_FISICA_2026_a.zip | MD5 OK 05c1ce7b332ae0ee985ee9138966a865
+2026-12-02 00:19:14 [INFO] app: SFTP comprobado: Copiado a Quito (10.1.15.11): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/FACTURACION_FISICA_2026_a.zip | MD5 OK 05c1ce7b332ae0ee985ee9138966a865
+2026-12-02 00:19:14 [INFO] app: Publicacion facturacion_sql_historia1: OK en todos los servidores
+2026-12-02 00:19:14 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:19:14 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:19:14 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:19:14 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:19:14 [INFO] app: Correo enviado
+2026-12-02 00:19:14 [INFO] app: Notificacion guardada: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_001914_facturacion_sql_historia1_OK.txt
+2026-12-02 00:19:14 [INFO] app: Consulta facturacion_sql_historia1 -> EXITO
+[python@sriapp44 procesos]$ cd ..
+[python@sriapp44 sri_datos_abiertos_facturacion]$ ls data/output/
+FACTURACION_FISICA_2026_a.zip  historico
+[python@sriapp44 sri_datos_abiertos_facturacion]$ ./historia2.sh
+-bash: ./historia2.sh: No such file or directory
+[python@sriapp44 sri_datos_abiertos_facturacion]$ procesos/historia2.sh
+2026-12-02 00:22:35 [INFO] app: Linux - usando: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:22:35 [INFO] app: Configuracion cargada: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:22:35 [INFO] app: Fuente: TOML (forzado)
+2026-12-02 00:22:35 [INFO] app: Log del proceso: /home/python/sri_datos_abiertos_facturacion/logs/sri_datos_abiertos.log
+2026-12-02 00:22:35 [INFO] app: Cargando consultas desde: /home/python/sri_datos_abiertos_facturacion/data/input/consultas
+  Conectividad:
+2026-12-02 00:22:37 [INFO] app: Correo disponible: 10.1.0.27:25
+2026-12-02 00:22:37 [INFO] app: Servidor de descarga Quito disponible: 10.1.15.11:22
+2026-12-02 00:22:37 [INFO] app: Servidor de descarga Guayaquil disponible: 10.11.0.15:22
+  SERVICIO     DESTINO                ESTADO
+  Correo       10.1.0.27:25           OK
+  Quito        10.1.15.11:22          OK
+  Guayaquil    10.11.0.15:22          OK
+
+2026-12-02 00:22:37 [INFO] app: Alias definidos en /opt/oracle/wallets/tnsnames.ora: STAR_BI_DWH, SRIDW, FRONTERA_EEXTERNAS, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR
+pyspark/sql/connect/utils.py:41: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+2026-12-02 00:22:37 [INFO] app: Probando facturacion_sql_historia2 en STAR_BI_DWH (modo una_fila)...
+2026-12-02 00:22:37 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:23:25 [INFO] app: Consulta facturacion_sql_historia2 OK: 9 columnas, 1 fila(s) de prueba en 48.3s
+
+  CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+  --------------------------------------------------------------------------------------------------------------
+  facturacion_sql_historia2    STAR_BI_DWH          OK                48.3  9 columnas, 1 fila(s) de prueba
+  --------------------------------------------------------------------------------------------------------------
+  Funcionaran: 1 de 1
+
+2026-12-02 00:23:25 [INFO] app: Resultado de la prueba de consultas:
+CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+--------------------------------------------------------------------------------------------------------------
+facturacion_sql_historia2    STAR_BI_DWH          OK                48.3  9 columnas, 1 fila(s) de prueba
+--------------------------------------------------------------------------------------------------------------
+Funcionaran: 1 de 1
+2026-12-02 00:23:25 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:23:25 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:23:25 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:23:25 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:23:25 [INFO] app: Correo de prueba de consultas enviado
+2026-12-02 00:23:25 [INFO] app: Reporte de prueba guardado: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_002325_prueba_consultas_OK.txt
+
+Ejecutando: Datos Abiertos - Comprobantes CEL (Historia 2)
+2026-12-02 00:23:25 [INFO] app:
+=================================================================
+2026-12-02 00:23:25 [INFO] app: Procesando: Datos Abiertos - Comprobantes CEL (Historia 2)  [facturacion_sql_historia2]  1.0.0
+2026-12-02 00:23:25 [INFO] app: =================================================================
+2026-12-02 00:23:25 [INFO] app: TNS disponibles: FRONTERA_EEXTERNAS, SRIDW, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR, STAR_BI_DWH
+2026-12-02 00:23:25 [INFO] app:    Wallet/cwallet.sso -> 2026-12-01 10:32:45
+2026-12-02 00:23:25 [INFO] app:    Wallet/ewallet.p12 -> 2026-12-01 10:32:44
+2026-12-02 00:23:25 [INFO] app:    Wallet/sqlnet.ora -> 2026-06-19 13:36:50 (/opt/oracle/wallets)
+2026-12-02 00:23:25 [INFO] app:    Wallet/tnsnames.ora -> 2026-11-27 10:20:47 (/opt/oracle/wallets)
+2026-12-02 00:23:25 [INFO] app: Validado correcto Wallet OK | TNS 'STAR_BI_DWH' válido
+2026-12-02 00:23:25 [INFO] app: Spark Bien Spark Connect OK: sc://localhost:15002 (4.3.0)
+2026-12-02 00:23:25 [INFO] app: Validar Destino Destino local accesible: /home/python/sri_datos_abiertos_facturacion/data/output
+2026-12-02 00:23:25 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:23:25 [INFO] app: Spark: sc://localhost:15002 | Wallet: /opt/oracle/wallets | TNS: /opt/oracle/wallets
+2026-12-02 00:23:26 [INFO] app: Decimales normalizados: SUM_TOTAL
+2026-12-02 00:24:39 [INFO] app: Registros: 2,375,539
+2026-12-02 00:24:39 [INFO] app: Sin version vigente de COMPROBANTES_CEL_2026_a.zip: no se compara
+2026-12-02 00:24:39 [INFO] app: Comprimiendo Comprobantes_CEL_2026_a_20261202_002325.csv -> Comprobantes_CEL_2026_a.csv...
+2026-12-02 00:24:48 [INFO] app: ZIP: 79.51 MB
+2026-12-02 00:24:48 [INFO] app: Copiado a destino_local: /home/python/sri_datos_abiertos_facturacion/data/output/COMPROBANTES_CEL_2026_a.zip
+2026-12-02 00:24:50 [INFO] app: SFTP comprobado: Copiado a Quito (10.1.15.11): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/COMPROBANTES_CEL_2026_a.zip | MD5 OK cccb394cf2cf881bac32f7e147e804cd
+2026-12-02 00:24:57 [INFO] app: SFTP comprobado: Copiado a Guayaquil (10.11.0.15): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/COMPROBANTES_CEL_2026_a.zip | MD5 OK cccb394cf2cf881bac32f7e147e804cd
+2026-12-02 00:24:57 [INFO] app: Publicacion facturacion_sql_historia2: OK en todos los servidores
+2026-12-02 00:24:57 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:24:57 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:24:57 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:24:57 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:24:57 [INFO] app: Correo enviado
+2026-12-02 00:24:57 [INFO] app: Notificacion guardada: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_002457_facturacion_sql_historia2_OK.txt
+2026-12-02 00:24:57 [INFO] app: Consulta facturacion_sql_historia2 -> EXITO
+[python@sriapp44 sri_datos_abiertos_facturacion]$ procesos/historia3.sh
+2026-12-02 00:25:13 [INFO] app: Linux - usando: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:25:13 [INFO] app: Configuracion cargada: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:25:13 [INFO] app: Fuente: TOML (forzado)
+2026-12-02 00:25:13 [INFO] app: Log del proceso: /home/python/sri_datos_abiertos_facturacion/logs/sri_datos_abiertos.log
+2026-12-02 00:25:13 [INFO] app: Cargando consultas desde: /home/python/sri_datos_abiertos_facturacion/data/input/consultas
+  Conectividad:
+2026-12-02 00:25:13 [INFO] app: Correo disponible: 10.1.0.27:25
+2026-12-02 00:25:13 [INFO] app: Servidor de descarga Quito disponible: 10.1.15.11:22
+2026-12-02 00:25:13 [INFO] app: Servidor de descarga Guayaquil disponible: 10.11.0.15:22
+  SERVICIO     DESTINO                ESTADO
+  Correo       10.1.0.27:25           OK
+  Quito        10.1.15.11:22          OK
+  Guayaquil    10.11.0.15:22          OK
+
+2026-12-02 00:25:13 [INFO] app: Alias definidos en /opt/oracle/wallets/tnsnames.ora: STAR_BI_DWH, SRIDW, FRONTERA_EEXTERNAS, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR
+pyspark/sql/connect/utils.py:41: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+2026-12-02 00:25:14 [INFO] app: Probando facturacion_sql_historia3 en STAR_BI_DWH (modo una_fila)...
+2026-12-02 00:25:14 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:25:32 [INFO] app: Consulta facturacion_sql_historia3 OK: 8 columnas, 1 fila(s) de prueba en 18.2s
+
+  CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+  --------------------------------------------------------------------------------------------------------------
+  facturacion_sql_historia3    STAR_BI_DWH          OK                18.2  8 columnas, 1 fila(s) de prueba
+  --------------------------------------------------------------------------------------------------------------
+  Funcionaran: 1 de 1
+
+2026-12-02 00:25:32 [INFO] app: Resultado de la prueba de consultas:
+CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+--------------------------------------------------------------------------------------------------------------
+facturacion_sql_historia3    STAR_BI_DWH          OK                18.2  8 columnas, 1 fila(s) de prueba
+--------------------------------------------------------------------------------------------------------------
+Funcionaran: 1 de 1
+2026-12-02 00:25:32 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:25:32 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:25:32 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:25:32 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:25:32 [INFO] app: Correo de prueba de consultas enviado
+2026-12-02 00:25:32 [INFO] app: Reporte de prueba guardado: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_002532_prueba_consultas_OK.txt
+
+Ejecutando: Datos Abiertos - Emisores CEL (Historia 3)
+2026-12-02 00:25:32 [INFO] app:
+=================================================================
+2026-12-02 00:25:32 [INFO] app: Procesando: Datos Abiertos - Emisores CEL (Historia 3)  [facturacion_sql_historia3]  1.0.0
+2026-12-02 00:25:32 [INFO] app: =================================================================
+2026-12-02 00:25:32 [INFO] app: TNS disponibles: FRONTERA_EEXTERNAS, SRIDW, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR, STAR_BI_DWH
+2026-12-02 00:25:32 [INFO] app:    Wallet/cwallet.sso -> 2026-12-01 10:32:45
+2026-12-02 00:25:32 [INFO] app:    Wallet/ewallet.p12 -> 2026-12-01 10:32:44
+2026-12-02 00:25:32 [INFO] app:    Wallet/sqlnet.ora -> 2026-06-19 13:36:50 (/opt/oracle/wallets)
+2026-12-02 00:25:32 [INFO] app:    Wallet/tnsnames.ora -> 2026-11-27 10:20:47 (/opt/oracle/wallets)
+2026-12-02 00:25:32 [INFO] app: Validado correcto Wallet OK | TNS 'STAR_BI_DWH' válido
+2026-12-02 00:25:32 [INFO] app: Spark Bien Spark Connect OK: sc://localhost:15002 (4.3.0)
+2026-12-02 00:25:32 [INFO] app: Validar Destino Destino local accesible: /home/python/sri_datos_abiertos_facturacion/data/output
+2026-12-02 00:25:32 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:25:32 [INFO] app: Spark: sc://localhost:15002 | Wallet: /opt/oracle/wallets | TNS: /opt/oracle/wallets
+2026-12-02 00:25:32 [INFO] app: Decimales normalizados: ANIO_CERTIFICACION, MES_CERTIFICACION, NUM
+2026-12-02 00:25:49 [INFO] app: Registros: 149,039
+2026-12-02 00:25:49 [INFO] app: Sin version vigente de EMISORES_CEL_2026_a.zip: no se compara
+2026-12-02 00:25:49 [INFO] app: Comprimiendo Emisores_CEL_2026_a_20261202_002532.csv -> Emisores_CEL_2026_a.csv...
+2026-12-02 00:25:50 [INFO] app: ZIP: 4.60 MB
+2026-12-02 00:25:50 [INFO] app: Copiado a destino_local: /home/python/sri_datos_abiertos_facturacion/data/output/EMISORES_CEL_2026_a.zip
+2026-12-02 00:25:51 [INFO] app: SFTP comprobado: Copiado a Quito (10.1.15.11): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/EMISORES_CEL_2026_a.zip | MD5 OK e20e5d43db33a8f7c59bcf6fc025fafc
+2026-12-02 00:25:51 [INFO] app: SFTP comprobado: Copiado a Guayaquil (10.11.0.15): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/EMISORES_CEL_2026_a.zip | MD5 OK e20e5d43db33a8f7c59bcf6fc025fafc
+2026-12-02 00:25:51 [INFO] app: Publicacion facturacion_sql_historia3: OK en todos los servidores
+2026-12-02 00:25:51 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:25:51 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:25:51 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:25:51 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:25:51 [INFO] app: Correo enviado
+2026-12-02 00:25:51 [INFO] app: Notificacion guardada: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_002551_facturacion_sql_historia3_OK.txt
+2026-12-02 00:25:51 [INFO] app: Consulta facturacion_sql_historia3 -> EXITO
+[python@sriapp44 sri_datos_abiertos_facturacion]$
+
+consutlas  en produccion 
+
+
+
+[python@sriapp44 procesos]$ ./historia1.sh
+2026-12-02 00:17:32 [INFO] app: Linux - usando: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:17:32 [INFO] app: Configuracion cargada: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:17:32 [INFO] app: Fuente: TOML (forzado)
+2026-12-02 00:17:32 [INFO] app: Log del proceso: /home/python/sri_datos_abiertos_facturacion/logs/sri_datos_abiertos.log
+2026-12-02 00:17:32 [INFO] app: Cargando consultas desde: /home/python/sri_datos_abiertos_facturacion/data/input/consultas
+  Conectividad:
+2026-12-02 00:17:34 [INFO] app: Correo disponible: 10.1.0.27:25
+2026-12-02 00:17:34 [INFO] app: Servidor de descarga Quito disponible: 10.1.15.11:22
+2026-12-02 00:17:34 [INFO] app: Servidor de descarga Guayaquil disponible: 10.11.0.15:22
+  SERVICIO     DESTINO                ESTADO
+  Correo       10.1.0.27:25           OK
+  Quito        10.1.15.11:22          OK
+  Guayaquil    10.11.0.15:22          OK
+
+2026-12-02 00:17:34 [INFO] app: Alias definidos en /opt/oracle/wallets/tnsnames.ora: STAR_BI_DWH, SRIDW, FRONTERA_EEXTERNAS, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR
+pyspark/sql/connect/utils.py:41: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+2026-12-02 00:17:34 [INFO] app: Probando facturacion_sql_historia1 en SRIDW_DWH (modo una_fila)...
+2026-12-02 00:17:34 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:18:24 [INFO] app: Consulta facturacion_sql_historia1 OK: 9 columnas, 1 fila(s) de prueba en 49.5s
+
+  CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+  --------------------------------------------------------------------------------------------------------------
+  facturacion_sql_historia1    SRIDW_DWH            OK                49.5  9 columnas, 1 fila(s) de prueba
+  --------------------------------------------------------------------------------------------------------------
+  Funcionaran: 1 de 1
+
+2026-12-02 00:18:24 [INFO] app: Resultado de la prueba de consultas:
+CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+--------------------------------------------------------------------------------------------------------------
+facturacion_sql_historia1    SRIDW_DWH            OK                49.5  9 columnas, 1 fila(s) de prueba
+--------------------------------------------------------------------------------------------------------------
+Funcionaran: 1 de 1
+2026-12-02 00:18:24 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:18:24 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:18:24 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:18:24 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:18:24 [INFO] app: Correo de prueba de consultas enviado
+2026-12-02 00:18:24 [INFO] app: Reporte de prueba guardado: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_001824_prueba_consultas_OK.txt
+
+Ejecutando: Datos Abiertos - Autorizaciones Físicas SRI (Historia 1)
+2026-12-02 00:18:24 [INFO] app:
+=================================================================
+2026-12-02 00:18:24 [INFO] app: Procesando: Datos Abiertos - Autorizaciones Físicas SRI (Historia 1)  [facturacion_sql_historia1]  1.0.0
+2026-12-02 00:18:24 [INFO] app: =================================================================
+2026-12-02 00:18:24 [INFO] app: TNS disponibles: FRONTERA_EEXTERNAS, SRIDW, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR, STAR_BI_DWH
+2026-12-02 00:18:24 [INFO] app:    Wallet/cwallet.sso -> 2026-12-01 10:32:45
+2026-12-02 00:18:24 [INFO] app:    Wallet/ewallet.p12 -> 2026-12-01 10:32:44
+2026-12-02 00:18:24 [INFO] app:    Wallet/sqlnet.ora -> 2026-06-19 13:36:50 (/opt/oracle/wallets)
+2026-12-02 00:18:24 [INFO] app:    Wallet/tnsnames.ora -> 2026-11-27 10:20:47 (/opt/oracle/wallets)
+2026-12-02 00:18:24 [INFO] app: Validado correcto Wallet OK | TNS 'SRIDW_DWH' válido
+2026-12-02 00:18:24 [INFO] app: Spark Bien Spark Connect OK: sc://localhost:15002 (4.3.0)
+2026-12-02 00:18:24 [INFO] app: Validar Destino Destino local accesible: /home/python/sri_datos_abiertos_facturacion/data/output
+2026-12-02 00:18:24 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:18:24 [INFO] app: Spark: sc://localhost:15002 | Wallet: /opt/oracle/wallets | TNS: /opt/oracle/wallets
+2026-12-02 00:18:24 [INFO] app: Decimales normalizados: ANIO_INICIO, MES_INICIO, NUMERO_AUTORIZACIONES, TOTAL_BAJAS, TOTAL_IMPRESOS, TOT_IMPR_MENOS_BAJAS
+2026-12-02 00:19:13 [INFO] app: Registros: 20,389
+2026-12-02 00:19:13 [INFO] app: Control facturacion_sql_historia1: vigente=20,388 filas (2026-12-01) | nuevo=20,389 filas
+2026-12-02 00:19:13 [INFO] app: Version anterior archivada: /home/python/sri_datos_abiertos_facturacion/data/output/historico/20261201_200505_FACTURACION_FISICA_2026_a.zip
+2026-12-02 00:19:13 [INFO] app: Comprimiendo SRI_autorizaciones_fisicas_2026_a_20261202_001824.csv -> SRI_autorizaciones_fisicas_2026_a.csv...
+2026-12-02 00:19:13 [INFO] app: ZIP: 0.74 MB
+2026-12-02 00:19:13 [INFO] app: Copiado a destino_local: /home/python/sri_datos_abiertos_facturacion/data/output/FACTURACION_FISICA_2026_a.zip
+2026-12-02 00:19:14 [INFO] app: SFTP comprobado: Copiado a Guayaquil (10.11.0.15): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/FACTURACION_FISICA_2026_a.zip | MD5 OK 05c1ce7b332ae0ee985ee9138966a865
+2026-12-02 00:19:14 [INFO] app: SFTP comprobado: Copiado a Quito (10.1.15.11): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/FACTURACION_FISICA_2026_a.zip | MD5 OK 05c1ce7b332ae0ee985ee9138966a865
+2026-12-02 00:19:14 [INFO] app: Publicacion facturacion_sql_historia1: OK en todos los servidores
+2026-12-02 00:19:14 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:19:14 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:19:14 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:19:14 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:19:14 [INFO] app: Correo enviado
+2026-12-02 00:19:14 [INFO] app: Notificacion guardada: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_001914_facturacion_sql_historia1_OK.txt
+2026-12-02 00:19:14 [INFO] app: Consulta facturacion_sql_historia1 -> EXITO
+[python@sriapp44 procesos]$ cd ..
+[python@sriapp44 sri_datos_abiertos_facturacion]$ ls data/output/
+FACTURACION_FISICA_2026_a.zip  historico
+[python@sriapp44 sri_datos_abiertos_facturacion]$ ./historia2.sh
+-bash: ./historia2.sh: No such file or directory
+[python@sriapp44 sri_datos_abiertos_facturacion]$ procesos/historia2.sh
+2026-12-02 00:22:35 [INFO] app: Linux - usando: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:22:35 [INFO] app: Configuracion cargada: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:22:35 [INFO] app: Fuente: TOML (forzado)
+2026-12-02 00:22:35 [INFO] app: Log del proceso: /home/python/sri_datos_abiertos_facturacion/logs/sri_datos_abiertos.log
+2026-12-02 00:22:35 [INFO] app: Cargando consultas desde: /home/python/sri_datos_abiertos_facturacion/data/input/consultas
+  Conectividad:
+2026-12-02 00:22:37 [INFO] app: Correo disponible: 10.1.0.27:25
+2026-12-02 00:22:37 [INFO] app: Servidor de descarga Quito disponible: 10.1.15.11:22
+2026-12-02 00:22:37 [INFO] app: Servidor de descarga Guayaquil disponible: 10.11.0.15:22
+  SERVICIO     DESTINO                ESTADO
+  Correo       10.1.0.27:25           OK
+  Quito        10.1.15.11:22          OK
+  Guayaquil    10.11.0.15:22          OK
+
+2026-12-02 00:22:37 [INFO] app: Alias definidos en /opt/oracle/wallets/tnsnames.ora: STAR_BI_DWH, SRIDW, FRONTERA_EEXTERNAS, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR
+pyspark/sql/connect/utils.py:41: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+2026-12-02 00:22:37 [INFO] app: Probando facturacion_sql_historia2 en STAR_BI_DWH (modo una_fila)...
+2026-12-02 00:22:37 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:23:25 [INFO] app: Consulta facturacion_sql_historia2 OK: 9 columnas, 1 fila(s) de prueba en 48.3s
+
+  CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+  --------------------------------------------------------------------------------------------------------------
+  facturacion_sql_historia2    STAR_BI_DWH          OK                48.3  9 columnas, 1 fila(s) de prueba
+  --------------------------------------------------------------------------------------------------------------
+  Funcionaran: 1 de 1
+
+2026-12-02 00:23:25 [INFO] app: Resultado de la prueba de consultas:
+CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+--------------------------------------------------------------------------------------------------------------
+facturacion_sql_historia2    STAR_BI_DWH          OK                48.3  9 columnas, 1 fila(s) de prueba
+--------------------------------------------------------------------------------------------------------------
+Funcionaran: 1 de 1
+2026-12-02 00:23:25 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:23:25 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:23:25 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:23:25 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:23:25 [INFO] app: Correo de prueba de consultas enviado
+2026-12-02 00:23:25 [INFO] app: Reporte de prueba guardado: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_002325_prueba_consultas_OK.txt
+
+Ejecutando: Datos Abiertos - Comprobantes CEL (Historia 2)
+2026-12-02 00:23:25 [INFO] app:
+=================================================================
+2026-12-02 00:23:25 [INFO] app: Procesando: Datos Abiertos - Comprobantes CEL (Historia 2)  [facturacion_sql_historia2]  1.0.0
+2026-12-02 00:23:25 [INFO] app: =================================================================
+2026-12-02 00:23:25 [INFO] app: TNS disponibles: FRONTERA_EEXTERNAS, SRIDW, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR, STAR_BI_DWH
+2026-12-02 00:23:25 [INFO] app:    Wallet/cwallet.sso -> 2026-12-01 10:32:45
+2026-12-02 00:23:25 [INFO] app:    Wallet/ewallet.p12 -> 2026-12-01 10:32:44
+2026-12-02 00:23:25 [INFO] app:    Wallet/sqlnet.ora -> 2026-06-19 13:36:50 (/opt/oracle/wallets)
+2026-12-02 00:23:25 [INFO] app:    Wallet/tnsnames.ora -> 2026-11-27 10:20:47 (/opt/oracle/wallets)
+2026-12-02 00:23:25 [INFO] app: Validado correcto Wallet OK | TNS 'STAR_BI_DWH' válido
+2026-12-02 00:23:25 [INFO] app: Spark Bien Spark Connect OK: sc://localhost:15002 (4.3.0)
+2026-12-02 00:23:25 [INFO] app: Validar Destino Destino local accesible: /home/python/sri_datos_abiertos_facturacion/data/output
+2026-12-02 00:23:25 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:23:25 [INFO] app: Spark: sc://localhost:15002 | Wallet: /opt/oracle/wallets | TNS: /opt/oracle/wallets
+2026-12-02 00:23:26 [INFO] app: Decimales normalizados: SUM_TOTAL
+2026-12-02 00:24:39 [INFO] app: Registros: 2,375,539
+2026-12-02 00:24:39 [INFO] app: Sin version vigente de COMPROBANTES_CEL_2026_a.zip: no se compara
+2026-12-02 00:24:39 [INFO] app: Comprimiendo Comprobantes_CEL_2026_a_20261202_002325.csv -> Comprobantes_CEL_2026_a.csv...
+2026-12-02 00:24:48 [INFO] app: ZIP: 79.51 MB
+2026-12-02 00:24:48 [INFO] app: Copiado a destino_local: /home/python/sri_datos_abiertos_facturacion/data/output/COMPROBANTES_CEL_2026_a.zip
+2026-12-02 00:24:50 [INFO] app: SFTP comprobado: Copiado a Quito (10.1.15.11): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/COMPROBANTES_CEL_2026_a.zip | MD5 OK cccb394cf2cf881bac32f7e147e804cd
+2026-12-02 00:24:57 [INFO] app: SFTP comprobado: Copiado a Guayaquil (10.11.0.15): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/COMPROBANTES_CEL_2026_a.zip | MD5 OK cccb394cf2cf881bac32f7e147e804cd
+2026-12-02 00:24:57 [INFO] app: Publicacion facturacion_sql_historia2: OK en todos los servidores
+2026-12-02 00:24:57 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:24:57 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:24:57 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:24:57 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:24:57 [INFO] app: Correo enviado
+2026-12-02 00:24:57 [INFO] app: Notificacion guardada: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_002457_facturacion_sql_historia2_OK.txt
+2026-12-02 00:24:57 [INFO] app: Consulta facturacion_sql_historia2 -> EXITO
+[python@sriapp44 sri_datos_abiertos_facturacion]$ procesos/historia3.sh
+2026-12-02 00:25:13 [INFO] app: Linux - usando: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:25:13 [INFO] app: Configuracion cargada: /home/python/sri_datos_abiertos_facturacion/config/configlnx.toml
+2026-12-02 00:25:13 [INFO] app: Fuente: TOML (forzado)
+2026-12-02 00:25:13 [INFO] app: Log del proceso: /home/python/sri_datos_abiertos_facturacion/logs/sri_datos_abiertos.log
+2026-12-02 00:25:13 [INFO] app: Cargando consultas desde: /home/python/sri_datos_abiertos_facturacion/data/input/consultas
+  Conectividad:
+2026-12-02 00:25:13 [INFO] app: Correo disponible: 10.1.0.27:25
+2026-12-02 00:25:13 [INFO] app: Servidor de descarga Quito disponible: 10.1.15.11:22
+2026-12-02 00:25:13 [INFO] app: Servidor de descarga Guayaquil disponible: 10.11.0.15:22
+  SERVICIO     DESTINO                ESTADO
+  Correo       10.1.0.27:25           OK
+  Quito        10.1.15.11:22          OK
+  Guayaquil    10.11.0.15:22          OK
+
+2026-12-02 00:25:13 [INFO] app: Alias definidos en /opt/oracle/wallets/tnsnames.ora: STAR_BI_DWH, SRIDW, FRONTERA_EEXTERNAS, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR
+pyspark/sql/connect/utils.py:41: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+2026-12-02 00:25:14 [INFO] app: Probando facturacion_sql_historia3 en STAR_BI_DWH (modo una_fila)...
+2026-12-02 00:25:14 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:25:32 [INFO] app: Consulta facturacion_sql_historia3 OK: 8 columnas, 1 fila(s) de prueba en 18.2s
+
+  CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+  --------------------------------------------------------------------------------------------------------------
+  facturacion_sql_historia3    STAR_BI_DWH          OK                18.2  8 columnas, 1 fila(s) de prueba
+  --------------------------------------------------------------------------------------------------------------
+  Funcionaran: 1 de 1
+
+2026-12-02 00:25:32 [INFO] app: Resultado de la prueba de consultas:
+CONSULTA                     CONEXION             ESTADO             SEG  DETALLE
+--------------------------------------------------------------------------------------------------------------
+facturacion_sql_historia3    STAR_BI_DWH          OK                18.2  8 columnas, 1 fila(s) de prueba
+--------------------------------------------------------------------------------------------------------------
+Funcionaran: 1 de 1
+2026-12-02 00:25:32 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:25:32 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:25:32 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:25:32 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:25:32 [INFO] app: Correo de prueba de consultas enviado
+2026-12-02 00:25:32 [INFO] app: Reporte de prueba guardado: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_002532_prueba_consultas_OK.txt
+
+Ejecutando: Datos Abiertos - Emisores CEL (Historia 3)
+2026-12-02 00:25:32 [INFO] app:
+=================================================================
+2026-12-02 00:25:32 [INFO] app: Procesando: Datos Abiertos - Emisores CEL (Historia 3)  [facturacion_sql_historia3]  1.0.0
+2026-12-02 00:25:32 [INFO] app: =================================================================
+2026-12-02 00:25:32 [INFO] app: TNS disponibles: FRONTERA_EEXTERNAS, SRIDW, SRIDW_DWH, SRIDW_FACTURACION_SRI, SRIDW_MVEHICULAR, STAR_BI_DWH
+2026-12-02 00:25:32 [INFO] app:    Wallet/cwallet.sso -> 2026-12-01 10:32:45
+2026-12-02 00:25:32 [INFO] app:    Wallet/ewallet.p12 -> 2026-12-01 10:32:44
+2026-12-02 00:25:32 [INFO] app:    Wallet/sqlnet.ora -> 2026-06-19 13:36:50 (/opt/oracle/wallets)
+2026-12-02 00:25:32 [INFO] app:    Wallet/tnsnames.ora -> 2026-11-27 10:20:47 (/opt/oracle/wallets)
+2026-12-02 00:25:32 [INFO] app: Validado correcto Wallet OK | TNS 'STAR_BI_DWH' válido
+2026-12-02 00:25:32 [INFO] app: Spark Bien Spark Connect OK: sc://localhost:15002 (4.3.0)
+2026-12-02 00:25:32 [INFO] app: Validar Destino Destino local accesible: /home/python/sri_datos_abiertos_facturacion/data/output
+2026-12-02 00:25:32 [INFO] app: SQL sin parametros de periodo: Oracle calcula el periodo con SYSDATE
+2026-12-02 00:25:32 [INFO] app: Spark: sc://localhost:15002 | Wallet: /opt/oracle/wallets | TNS: /opt/oracle/wallets
+2026-12-02 00:25:32 [INFO] app: Decimales normalizados: ANIO_CERTIFICACION, MES_CERTIFICACION, NUM
+2026-12-02 00:25:49 [INFO] app: Registros: 149,039
+2026-12-02 00:25:49 [INFO] app: Sin version vigente de EMISORES_CEL_2026_a.zip: no se compara
+2026-12-02 00:25:49 [INFO] app: Comprimiendo Emisores_CEL_2026_a_20261202_002532.csv -> Emisores_CEL_2026_a.csv...
+2026-12-02 00:25:50 [INFO] app: ZIP: 4.60 MB
+2026-12-02 00:25:50 [INFO] app: Copiado a destino_local: /home/python/sri_datos_abiertos_facturacion/data/output/EMISORES_CEL_2026_a.zip
+2026-12-02 00:25:51 [INFO] app: SFTP comprobado: Copiado a Quito (10.1.15.11): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/EMISORES_CEL_2026_a.zip | MD5 OK e20e5d43db33a8f7c59bcf6fc025fafc
+2026-12-02 00:25:51 [INFO] app: SFTP comprobado: Copiado a Guayaquil (10.11.0.15): /opt/rh/jbcs-httpd24/root/var/www/html/descargas/download/datosAbiertos/EMISORES_CEL_2026_a.zip | MD5 OK e20e5d43db33a8f7c59bcf6fc025fafc
+2026-12-02 00:25:51 [INFO] app: Publicacion facturacion_sql_historia3: OK en todos los servidores
+2026-12-02 00:25:51 [INFO] app: [INTRANET] Servidor SMTP sin autenticacion. Host=10.1.0.27:25 (timeout=15s)
+2026-12-02 00:25:51 [INFO] app: SMTP >> Conectando a 10.1.0.27:25 (timeout=15s)...
+2026-12-02 00:25:51 [INFO] app: SMTP >> Sin autenticacion (modo intranet o credenciales vacias)
+2026-12-02 00:25:51 [INFO] app: SMTP >> Correo enviado correctamente
+2026-12-02 00:25:51 [INFO] app: Correo enviado
+2026-12-02 00:25:51 [INFO] app: Notificacion guardada: /home/python/sri_datos_abiertos_facturacion/mails_enviados/20261202_002551_facturacion_sql_historia3_OK.txt
+2026-12-02 00:25:51 [INFO] app: Consulta facturacion_sql_historia3 -> EXITO
+[python@sriapp44 sri_datos_abiertos_facturacion]$
