@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict MM3ff8CLmH8ggyoBCcUeDDmFfn6NuOxhsc0EXdtugRbgooKOgYerTov5x6dAskf
+\restrict FCRTjshn2dJeU7wcBoSe0wcNCcRhndMLzNYf6dce8H0rGDuGOkGOR0ft6y0fEPI
 
 -- Dumped from database version 18.3
 -- Dumped by pg_dump version 18.3
@@ -27,6 +27,69 @@ CREATE SCHEMA mirlo;
 
 
 ALTER SCHEMA mirlo OWNER TO postgres;
+
+--
+-- Name: vd_refrescar(boolean); Type: FUNCTION; Schema: mirlo; Owner: postgres
+--
+
+CREATE FUNCTION mirlo.vd_refrescar(forzar boolean DEFAULT true) RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'pg_temp'
+    SET statement_timeout TO '30min'
+    AS $$
+DECLARE
+    v_max  timestamp;
+    v_min  timestamp;
+    v_n    bigint;
+    v_est  mirlo.vd_estado%ROWTYPE;
+    v_t0   timestamptz := clock_timestamp();
+    v_vista text;
+BEGIN
+    IF NOT pg_try_advisory_xact_lock(7412, 1) THEN
+        RETURN 'ocupado';
+    END IF;
+
+    -- fecha de corte (badge): solo tramites con solicitado > 0, igual que las vistas
+    SELECT max(fecha_notificacion) FILTER (WHERE valor_iva_solicitado > 0),
+           min(fecha_notificacion) FILTER (WHERE valor_iva_solicitado > 0),
+           count(*) INTO v_max, v_min, v_n
+    FROM visormirlo.tramite_solicitado;
+    SELECT * INTO v_est FROM mirlo.vd_estado WHERE id = 1;
+
+    IF NOT forzar
+       AND v_est.refrescado_en IS NOT NULL
+       AND v_est.fuente_max IS NOT DISTINCT FROM v_max
+       AND v_est.fuente_n   IS NOT DISTINCT FROM v_n
+       -- y ninguna vista quedo vacia (WITH NO DATA) por otro script
+       AND NOT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                       WHERE n.nspname = 'mirlo' AND c.relname LIKE 'vd\_%'
+                         AND c.relkind = 'm' AND NOT c.relispopulated) THEN
+        RETURN 'sin cambios';
+    END IF;
+
+    -- El orden importa: vd_cubo, vd_gasto y vd_proveedor leen vd_tramite.
+    FOREACH v_vista IN ARRAY ARRAY['vd_tramite', 'vd_cubo', 'vd_gasto', 'vd_proveedor'] LOOP
+        CONTINUE WHEN to_regclass('mirlo.' || v_vista) IS NULL;
+        -- CONCURRENTLY no sirve la primera vez (vista vacia, WITH NO DATA)
+        IF (SELECT relispopulated FROM pg_class WHERE oid = ('mirlo.' || v_vista)::regclass) THEN
+            EXECUTE format('REFRESH MATERIALIZED VIEW CONCURRENTLY mirlo.%I', v_vista);
+        ELSE
+            EXECUTE format('REFRESH MATERIALIZED VIEW mirlo.%I', v_vista);
+        END IF;
+    END LOOP;
+
+    UPDATE mirlo.vd_estado
+       SET refrescado_en = now(), fuente_max = v_max, fuente_min = v_min, fuente_n = v_n,
+           duracion_s = round(extract(epoch FROM clock_timestamp() - v_t0)::numeric, 1)
+     WHERE id = 1;
+
+    RETURN format('refrescado: %s tramites en %s s', v_n,
+                  round(extract(epoch FROM clock_timestamp() - v_t0)::numeric, 1));
+END
+$$;
+
+
+ALTER FUNCTION mirlo.vd_refrescar(forzar boolean) OWNER TO postgres;
 
 SET default_tablespace = '';
 
@@ -523,12 +586,180 @@ CREATE VIEW mirlo.v_tablero_zonales AS
 ALTER VIEW mirlo.v_tablero_zonales OWNER TO postgres;
 
 --
+-- Name: vd_tramite; Type: MATERIALIZED VIEW; Schema: mirlo; Owner: postgres
+--
+
+CREATE MATERIALIZED VIEW mirlo.vd_tramite AS
+ WITH fac AS (
+         SELECT facturas_solicitadas.numero_tramite,
+            count(*) AS n_facturas
+           FROM visormirlo.facturas_solicitadas
+          GROUP BY facturas_solicitadas.numero_tramite
+        ), ben AS (
+         SELECT DISTINCT ON (beneficiario_solicita.identificacion_beneficiario) beneficiario_solicita.identificacion_beneficiario,
+            beneficiario_solicita.edad_solicitante,
+            beneficiario_solicita.condicion_solicitante,
+            beneficiario_solicita.tipo_beneficiario,
+            beneficiario_solicita.tipo_discapacidad,
+            beneficiario_solicita.porcentaje_discapacidad
+           FROM visormirlo.beneficiario_solicita
+          ORDER BY beneficiario_solicita.identificacion_beneficiario, beneficiario_solicita.porcentaje_discapacidad DESC NULLS LAST, beneficiario_solicita.edad_solicitante DESC NULLS LAST
+        )
+ SELECT t.numero_tramite,
+    (COALESCE(EXTRACT(year FROM t.fecha_notificacion), (0)::numeric))::smallint AS anio,
+    (COALESCE(EXTRACT(month FROM t.fecha_notificacion), (0)::numeric))::smallint AS mes,
+        CASE
+            WHEN ((upper((t.zona_resuelve)::text) ~~ '%ZONA%'::text) OR (upper((t.zona_resuelve)::text) ~~ '%NACIONAL%'::text)) THEN upper(TRIM(BOTH FROM t.zona_resuelve))
+            ELSE 'SIN ZONA'::text
+        END AS zona,
+    t.identificacion_beneficiario AS identificacion,
+    b.edad_solicitante AS edad,
+        CASE
+            WHEN (b.edad_solicitante IS NULL) THEN 'Sin dato'::text
+            WHEN (b.edad_solicitante < 18) THEN '0-17'::text
+            WHEN (b.edad_solicitante < 30) THEN '18-29'::text
+            WHEN (b.edad_solicitante < 45) THEN '30-44'::text
+            WHEN (b.edad_solicitante < 65) THEN '45-64'::text
+            ELSE '65 y mÃ¡s'::text
+        END AS rango_edad,
+    COALESCE(NULLIF(TRIM(BOTH FROM b.condicion_solicitante), ''::text), 'Sin dato'::text) AS condicion,
+    COALESCE(NULLIF(TRIM(BOTH FROM b.tipo_beneficiario), ''::text), 'Sin dato'::text) AS tipo_beneficiario,
+    COALESCE(NULLIF(upper(TRIM(BOTH FROM b.tipo_discapacidad)), ''::text), 'SIN DATO'::text) AS tipo_discapacidad,
+    b.porcentaje_discapacidad AS porcentaje,
+        CASE
+            WHEN (b.porcentaje_discapacidad IS NULL) THEN 'Sin dato'::text
+            WHEN (b.porcentaje_discapacidad < (30)::numeric) THEN 'Menos de 30'::text
+            WHEN (b.porcentaje_discapacidad < (50)::numeric) THEN '30-49'::text
+            WHEN (b.porcentaje_discapacidad < (75)::numeric) THEN '50-74'::text
+            WHEN (b.porcentaje_discapacidad < (85)::numeric) THEN '75-84'::text
+            ELSE '85-100'::text
+        END AS rango_porcentaje,
+        CASE TRIM(BOTH FROM g.genero)
+            WHEN '1'::text THEN 'Hombre'::text
+            WHEN '2'::text THEN 'Mujer'::text
+            ELSE 'Sin dato'::text
+        END AS genero,
+    COALESCE(f.n_facturas, (0)::bigint) AS n_facturas,
+    (COALESCE(t.valor_iva_solicitado, (0)::numeric))::numeric(18,2) AS solicitado,
+    (COALESCE(t.iva_devuelto, (0)::numeric))::numeric(18,2) AS devuelto
+   FROM (((visormirlo.tramite_solicitado t
+     LEFT JOIN fac f ON (((f.numero_tramite)::text = (t.numero_tramite)::text)))
+     LEFT JOIN ben b ON (((b.identificacion_beneficiario)::text = (t.identificacion_beneficiario)::text)))
+     LEFT JOIN visormirlo.generos g ON (((g.cedula)::text = lpad((t.identificacion_beneficiario)::text, 10, '0'::text))))
+  WHERE (t.valor_iva_solicitado > (0)::numeric)
+  WITH NO DATA;
+
+
+ALTER MATERIALIZED VIEW mirlo.vd_tramite OWNER TO postgres;
+
+--
+-- Name: vd_cubo; Type: MATERIALIZED VIEW; Schema: mirlo; Owner: postgres
+--
+
+CREATE MATERIALIZED VIEW mirlo.vd_cubo AS
+ SELECT anio,
+    mes,
+    zona,
+    tipo_discapacidad,
+    rango_edad,
+    rango_porcentaje,
+    condicion,
+    genero,
+    count(*) AS tramites,
+    (sum(solicitado))::numeric(18,2) AS solicitado,
+    (sum(devuelto))::numeric(18,2) AS devuelto
+   FROM mirlo.vd_tramite
+  GROUP BY anio, mes, zona, tipo_discapacidad, rango_edad, rango_porcentaje, condicion, genero
+  WITH NO DATA;
+
+
+ALTER MATERIALIZED VIEW mirlo.vd_cubo OWNER TO postgres;
+
+--
+-- Name: vd_estado; Type: TABLE; Schema: mirlo; Owner: postgres
+--
+
+CREATE TABLE mirlo.vd_estado (
+    id smallint DEFAULT 1 NOT NULL,
+    refrescado_en timestamp with time zone,
+    fuente_max timestamp without time zone,
+    fuente_n bigint,
+    duracion_s numeric(10,1),
+    productos_firma text,
+    fuente_min timestamp without time zone,
+    vistas_version text,
+    CONSTRAINT vd_estado_id_check CHECK ((id = 1))
+);
+
+
+ALTER TABLE mirlo.vd_estado OWNER TO postgres;
+
+--
+-- Name: vd_gasto; Type: MATERIALIZED VIEW; Schema: mirlo; Owner: postgres
+--
+
+CREATE MATERIALIZED VIEW mirlo.vd_gasto AS
+ SELECT t.anio,
+    t.zona,
+    COALESCE(NULLIF(upper(TRIM(BOTH FROM f.tipo_gasto)), ''::text), 'SIN DATO'::text) AS tipo_gasto,
+    (sum((t.solicitado / (t.n_facturas)::numeric)))::numeric(18,2) AS solicitado,
+    (sum((t.devuelto / (t.n_facturas)::numeric)))::numeric(18,2) AS devuelto_prorrateado,
+    count(*) AS n_facturas,
+    count(DISTINCT f.numero_tramite) AS n_tramites
+   FROM (visormirlo.facturas_solicitadas f
+     JOIN mirlo.vd_tramite t ON (((t.numero_tramite)::text = (f.numero_tramite)::text)))
+  GROUP BY t.anio, t.zona, COALESCE(NULLIF(upper(TRIM(BOTH FROM f.tipo_gasto)), ''::text), 'SIN DATO'::text)
+  WITH NO DATA;
+
+
+ALTER MATERIALIZED VIEW mirlo.vd_gasto OWNER TO postgres;
+
+--
+-- Name: vd_proveedor; Type: MATERIALIZED VIEW; Schema: mirlo; Owner: postgres
+--
+
+CREATE MATERIALIZED VIEW mirlo.vd_proveedor AS
+ SELECT t.anio,
+    t.zona,
+    COALESCE(NULLIF(TRIM(BOTH FROM f.ruc_proveedor), ''::text), 'SIN RUC'::text) AS ruc_proveedor,
+    (sum((t.solicitado / (t.n_facturas)::numeric)))::numeric(18,2) AS solicitado,
+    (sum((t.devuelto / (t.n_facturas)::numeric)))::numeric(18,2) AS devuelto_prorrateado,
+    count(*) AS n_facturas,
+    count(DISTINCT f.numero_tramite) AS n_tramites
+   FROM (visormirlo.facturas_solicitadas f
+     JOIN mirlo.vd_tramite t ON (((t.numero_tramite)::text = (f.numero_tramite)::text)))
+  GROUP BY t.anio, t.zona, COALESCE(NULLIF(TRIM(BOTH FROM f.ruc_proveedor), ''::text), 'SIN RUC'::text)
+  WITH NO DATA;
+
+
+ALTER MATERIALIZED VIEW mirlo.vd_proveedor OWNER TO postgres;
+
+--
 -- Data for Name: acceso; Type: TABLE DATA; Schema: mirlo; Owner: postgres
 --
 
 COPY mirlo.acceso (id, usuario_id, username, exitoso, motivo, ip, user_agent, creado_en) FROM stdin;
 1	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36	2026-11-16 13:14:08.601424-05
 2	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36	2026-11-17 08:38:24.669231-05
+3	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-10 14:05:43.488713-05
+4	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0	2026-12-10 15:14:02.243063-05
+5	\N	JFGARCIA	f	credenciales	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0	2026-12-10 15:30:44.904868-05
+6	224	JFGARCIA	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0	2026-12-10 15:30:51.055947-05
+7	225	JLSALGADOC	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-10 15:37:58.871605-05
+8	224	JFGARCIA	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0	2026-12-10 15:38:31.323763-05
+9	225	JLSALGADOC	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-10 15:41:53.070442-05
+10	224	JFGARCIA	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0	2026-12-10 15:41:53.353029-05
+11	226	gxci010408	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0	2026-12-10 15:54:14.145961-05
+12	224	JFGARCIA	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0	2026-12-10 15:57:27.634065-05
+13	225	JLSALGADOC	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-10 16:17:18.85193-05
+14	224	JFGARCIA	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0	2026-12-10 16:23:19.021077-05
+15	\N	JFGARCIA	f	credenciales	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-10 16:47:05.397743-05
+16	224	JFGARCIA	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-10 16:47:18.316511-05
+17	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-11 06:11:41.664428-05
+18	224	JFGARCIA	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-11 07:57:59.957858-05
+19	225	JLSALGADOC	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-11 08:45:09.685566-05
+20	224	JFGARCIA	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-11 12:51:45.842011-05
+21	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-11 13:02:36.359627-05
 \.
 
 
@@ -548,6 +779,7 @@ COPY mirlo.carga (id, modulo_id, opcion, usuario_id, usuario, ruc, parametros, a
 
 COPY mirlo.grupo_modulo (id, nombre, orden, activo) FROM stdin;
 1	Transaccionales	1	t
+2	Visores	2	t
 \.
 
 
@@ -560,6 +792,7 @@ COPY mirlo.modulo (id, codigo, nombre, grupo_id, orden, activo, creado_en) FROM 
 2	exportadores	Exportadores	1	3	t	2026-11-16 12:21:59.389652-05
 3	renta	Renta	1	2	t	2026-11-16 12:21:59.389652-05
 4	articulo-73	Artículo 73	1	1	t	2026-11-16 12:21:59.389652-05
+5	visor-discapacidad	Repositorio Discapacidad	2	1	t	2026-12-10 13:40:22.797038-05
 \.
 
 
@@ -576,6 +809,7 @@ COPY mirlo.opcion (id, modulo_id, codigo, nombre, orden, activo) FROM stdin;
 6	3	carga	Carga	1	t
 7	4	casos	Casos	2	t
 8	4	carga	Carga	1	t
+13	5	tablero	Tablero	1	t
 \.
 
 
@@ -824,6 +1058,26 @@ COPY mirlo.usuario_modulo (usuario_id, modulo_id, perfil_id, activo, asignado_en
 223	1	1	t	2026-11-16 12:40:34.685009-05	\N
 154	1	2	t	2026-11-16 13:36:28.888004-05	2
 186	1	2	t	2026-11-16 13:36:30.525914-05	2
+224	4	4	t	2026-12-10 15:29:49.961527-05	2
+224	3	4	t	2026-12-10 15:29:53.943786-05	2
+224	2	4	t	2026-12-10 15:29:55.635477-05	2
+224	1	4	t	2026-12-10 15:29:57.352915-05	2
+224	5	4	t	2026-12-10 15:29:59.192742-05	2
+225	5	4	t	2026-12-10 15:36:12.83568-05	2
+225	1	1	t	2026-12-10 15:36:15.539348-05	2
+225	2	1	t	2026-12-10 15:36:18.476814-05	2
+225	3	1	t	2026-12-10 15:36:20.202572-05	2
+225	4	1	t	2026-12-10 15:36:23.655168-05	2
+226	5	1	t	2026-12-10 15:53:27.377025-05	224
+\.
+
+
+--
+-- Data for Name: vd_estado; Type: TABLE DATA; Schema: mirlo; Owner: postgres
+--
+
+COPY mirlo.vd_estado (id, refrescado_en, fuente_max, fuente_n, duracion_s, productos_firma, fuente_min, vistas_version) FROM stdin;
+1	2026-12-11 01:08:46.666524-05	2026-12-08 13:40:34	936055	689.6	121607710|26078252|936055|72483400.70	2025-11-26 07:54:20	VD-06
 \.
 
 
@@ -831,7 +1085,7 @@ COPY mirlo.usuario_modulo (usuario_id, modulo_id, perfil_id, activo, asignado_en
 -- Name: acceso_id_seq; Type: SEQUENCE SET; Schema: mirlo; Owner: postgres
 --
 
-SELECT pg_catalog.setval('mirlo.acceso_id_seq', 2, true);
+SELECT pg_catalog.setval('mirlo.acceso_id_seq', 21, true);
 
 
 --
@@ -845,21 +1099,21 @@ SELECT pg_catalog.setval('mirlo.carga_id_seq', 2, true);
 -- Name: grupo_modulo_id_seq; Type: SEQUENCE SET; Schema: mirlo; Owner: postgres
 --
 
-SELECT pg_catalog.setval('mirlo.grupo_modulo_id_seq', 1, true);
+SELECT pg_catalog.setval('mirlo.grupo_modulo_id_seq', 6, true);
 
 
 --
 -- Name: modulo_id_seq; Type: SEQUENCE SET; Schema: mirlo; Owner: postgres
 --
 
-SELECT pg_catalog.setval('mirlo.modulo_id_seq', 4, true);
+SELECT pg_catalog.setval('mirlo.modulo_id_seq', 9, true);
 
 
 --
 -- Name: opcion_id_seq; Type: SEQUENCE SET; Schema: mirlo; Owner: postgres
 --
 
-SELECT pg_catalog.setval('mirlo.opcion_id_seq', 8, true);
+SELECT pg_catalog.setval('mirlo.opcion_id_seq', 13, true);
 
 
 --
@@ -1021,6 +1275,14 @@ ALTER TABLE ONLY mirlo.usuario_modulo
 
 
 --
+-- Name: vd_estado vd_estado_pkey; Type: CONSTRAINT; Schema: mirlo; Owner: postgres
+--
+
+ALTER TABLE ONLY mirlo.vd_estado
+    ADD CONSTRAINT vd_estado_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: ix_acceso_fecha; Type: INDEX; Schema: mirlo; Owner: postgres
 --
 
@@ -1077,10 +1339,66 @@ CREATE INDEX ix_usuario_modulo_modulo ON mirlo.usuario_modulo USING btree (modul
 
 
 --
+-- Name: ix_vd_cubo_anio_zona; Type: INDEX; Schema: mirlo; Owner: postgres
+--
+
+CREATE INDEX ix_vd_cubo_anio_zona ON mirlo.vd_cubo USING btree (anio, zona);
+
+
+--
+-- Name: ix_vd_tramite_anio_zona; Type: INDEX; Schema: mirlo; Owner: postgres
+--
+
+CREATE INDEX ix_vd_tramite_anio_zona ON mirlo.vd_tramite USING btree (anio, zona);
+
+
+--
+-- Name: ix_vd_tramite_anio_zona_ident; Type: INDEX; Schema: mirlo; Owner: postgres
+--
+
+CREATE INDEX ix_vd_tramite_anio_zona_ident ON mirlo.vd_tramite USING btree (anio, zona, identificacion);
+
+
+--
 -- Name: ux_carga_activa_usuario_modulo; Type: INDEX; Schema: mirlo; Owner: postgres
 --
 
 CREATE UNIQUE INDEX ux_carga_activa_usuario_modulo ON mirlo.carga USING btree (usuario_id, modulo_id) WHERE ((estado)::text = ANY (ARRAY[('PENDIENTE'::character varying)::text, ('PROCESANDO'::character varying)::text]));
+
+
+--
+-- Name: ux_vd_cubo; Type: INDEX; Schema: mirlo; Owner: postgres
+--
+
+CREATE UNIQUE INDEX ux_vd_cubo ON mirlo.vd_cubo USING btree (anio, mes, zona, tipo_discapacidad, rango_edad, rango_porcentaje, condicion, genero);
+
+
+--
+-- Name: ux_vd_gasto; Type: INDEX; Schema: mirlo; Owner: postgres
+--
+
+CREATE UNIQUE INDEX ux_vd_gasto ON mirlo.vd_gasto USING btree (anio, zona, tipo_gasto);
+
+
+--
+-- Name: ux_vd_proveedor; Type: INDEX; Schema: mirlo; Owner: postgres
+--
+
+CREATE UNIQUE INDEX ux_vd_proveedor ON mirlo.vd_proveedor USING btree (anio, zona, ruc_proveedor);
+
+
+--
+-- Name: ux_vd_tramite; Type: INDEX; Schema: mirlo; Owner: postgres
+--
+
+CREATE UNIQUE INDEX ux_vd_tramite ON mirlo.vd_tramite USING btree (numero_tramite);
+
+
+--
+-- Name: vd_tramite_ix1; Type: INDEX; Schema: mirlo; Owner: postgres
+--
+
+CREATE INDEX vd_tramite_ix1 ON mirlo.vd_tramite USING btree (anio);
 
 
 --
@@ -1128,6 +1446,14 @@ ALTER TABLE ONLY mirlo.usuario_modulo
 --
 
 GRANT USAGE ON SCHEMA mirlo TO mirlo_app;
+
+
+--
+-- Name: FUNCTION vd_refrescar(forzar boolean); Type: ACL; Schema: mirlo; Owner: postgres
+--
+
+REVOKE ALL ON FUNCTION mirlo.vd_refrescar(forzar boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION mirlo.vd_refrescar(forzar boolean) TO mirlo_app;
 
 
 --
@@ -1292,6 +1618,41 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE mirlo.v_tablero_zonales TO mirlo_app;
 
 
 --
+-- Name: TABLE vd_tramite; Type: ACL; Schema: mirlo; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE mirlo.vd_tramite TO mirlo_app;
+
+
+--
+-- Name: TABLE vd_cubo; Type: ACL; Schema: mirlo; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE mirlo.vd_cubo TO mirlo_app;
+
+
+--
+-- Name: TABLE vd_estado; Type: ACL; Schema: mirlo; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE mirlo.vd_estado TO mirlo_app;
+
+
+--
+-- Name: TABLE vd_gasto; Type: ACL; Schema: mirlo; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE mirlo.vd_gasto TO mirlo_app;
+
+
+--
+-- Name: TABLE vd_proveedor; Type: ACL; Schema: mirlo; Owner: postgres
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE mirlo.vd_proveedor TO mirlo_app;
+
+
+--
 -- Name: DEFAULT PRIVILEGES FOR SEQUENCES; Type: DEFAULT ACL; Schema: mirlo; Owner: postgres
 --
 
@@ -1306,8 +1667,36 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA mirlo GRANT SELECT,INSERT,D
 
 
 --
+-- Name: vd_tramite; Type: MATERIALIZED VIEW DATA; Schema: mirlo; Owner: postgres
+--
+
+REFRESH MATERIALIZED VIEW mirlo.vd_tramite;
+
+
+--
+-- Name: vd_cubo; Type: MATERIALIZED VIEW DATA; Schema: mirlo; Owner: postgres
+--
+
+REFRESH MATERIALIZED VIEW mirlo.vd_cubo;
+
+
+--
+-- Name: vd_gasto; Type: MATERIALIZED VIEW DATA; Schema: mirlo; Owner: postgres
+--
+
+REFRESH MATERIALIZED VIEW mirlo.vd_gasto;
+
+
+--
+-- Name: vd_proveedor; Type: MATERIALIZED VIEW DATA; Schema: mirlo; Owner: postgres
+--
+
+REFRESH MATERIALIZED VIEW mirlo.vd_proveedor;
+
+
+--
 -- PostgreSQL database dump complete
 --
 
-\unrestrict MM3ff8CLmH8ggyoBCcUeDDmFfn6NuOxhsc0EXdtugRbgooKOgYerTov5x6dAskf
+\unrestrict FCRTjshn2dJeU7wcBoSe0wcNCcRhndMLzNYf6dce8H0rGDuGOkGOR0ft6y0fEPI
 
