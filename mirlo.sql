@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict FCRTjshn2dJeU7wcBoSe0wcNCcRhndMLzNYf6dce8H0rGDuGOkGOR0ft6y0fEPI
+\restrict 2EpG5pfntiMwtz3cp6cdo3Jx1BNFeamWTyq8WbYqRHMjSafTXKdebKOcXrcH5g7
 
 -- Dumped from database version 18.3
 -- Dumped by pg_dump version 18.3
@@ -760,6 +760,13 @@ COPY mirlo.acceso (id, usuario_id, username, exitoso, motivo, ip, user_agent, cr
 19	225	JLSALGADOC	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-11 08:45:09.685566-05
 20	224	JFGARCIA	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-11 12:51:45.842011-05
 21	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-11 13:02:36.359627-05
+22	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-11 15:56:20.417035-05
+23	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-11 15:59:11.934781-05
+24	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0	2026-12-11 16:32:07.314855-05
+25	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	2026-12-14 14:20:59.785646-05
+26	2	JAGJ2307024	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0	2026-12-15 09:59:02.658869-05
+27	\N	JFGARCIA	f	credenciales	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36	2026-12-15 12:27:14.801954-05
+28	224	JFGARCIA	t	\N	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36	2026-12-15 12:27:23.871378-05
 \.
 
 
@@ -809,7 +816,7 @@ COPY mirlo.opcion (id, modulo_id, codigo, nombre, orden, activo) FROM stdin;
 6	3	carga	Carga	1	t
 7	4	casos	Casos	2	t
 8	4	carga	Carga	1	t
-13	5	tablero	Tablero	1	t
+17	5	tablero	Tablero	1	t
 \.
 
 
@@ -1077,7 +1084,7 @@ COPY mirlo.usuario_modulo (usuario_id, modulo_id, perfil_id, activo, asignado_en
 --
 
 COPY mirlo.vd_estado (id, refrescado_en, fuente_max, fuente_n, duracion_s, productos_firma, fuente_min, vistas_version) FROM stdin;
-1	2026-12-11 01:08:46.666524-05	2026-12-08 13:40:34	936055	689.6	121607710|26078252|936055|72483400.70	2025-11-26 07:54:20	VD-06
+1	2026-12-11 01:08:46.666524-05	2026-12-08 13:40:34	936055	689.6	121607710|26078252|936055|72483400.70|resumen:121607710	2025-11-26 07:54:20	VD-06
 \.
 
 
@@ -1085,7 +1092,7 @@ COPY mirlo.vd_estado (id, refrescado_en, fuente_max, fuente_n, duracion_s, produ
 -- Name: acceso_id_seq; Type: SEQUENCE SET; Schema: mirlo; Owner: postgres
 --
 
-SELECT pg_catalog.setval('mirlo.acceso_id_seq', 21, true);
+SELECT pg_catalog.setval('mirlo.acceso_id_seq', 28, true);
 
 
 --
@@ -1099,21 +1106,21 @@ SELECT pg_catalog.setval('mirlo.carga_id_seq', 2, true);
 -- Name: grupo_modulo_id_seq; Type: SEQUENCE SET; Schema: mirlo; Owner: postgres
 --
 
-SELECT pg_catalog.setval('mirlo.grupo_modulo_id_seq', 6, true);
+SELECT pg_catalog.setval('mirlo.grupo_modulo_id_seq', 10, true);
 
 
 --
 -- Name: modulo_id_seq; Type: SEQUENCE SET; Schema: mirlo; Owner: postgres
 --
 
-SELECT pg_catalog.setval('mirlo.modulo_id_seq', 9, true);
+SELECT pg_catalog.setval('mirlo.modulo_id_seq', 13, true);
 
 
 --
 -- Name: opcion_id_seq; Type: SEQUENCE SET; Schema: mirlo; Owner: postgres
 --
 
-SELECT pg_catalog.setval('mirlo.opcion_id_seq', 13, true);
+SELECT pg_catalog.setval('mirlo.opcion_id_seq', 17, true);
 
 
 --
@@ -1698,5 +1705,5 @@ REFRESH MATERIALIZED VIEW mirlo.vd_proveedor;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict FCRTjshn2dJeU7wcBoSe0wcNCcRhndMLzNYf6dce8H0rGDuGOkGOR0ft6y0fEPI
+\unrestrict 2EpG5pfntiMwtz3cp6cdo3Jx1BNFeamWTyq8WbYqRHMjSafTXKdebKOcXrcH5g7
 
